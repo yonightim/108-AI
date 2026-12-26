@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 工具百寶箱 | 精選實用 AI 工具導航站</title>
+    
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome 6 for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 預先載入主題設定避免閃爍 -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('ai_hub_theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
+    <style>
+        /* 隱藏水平捲軸但保留滑動功能（適用於手機版分類列） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- ==================== 頂部導覽列 ==================== -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- 網站 Logo -->
+            <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-bold text-lg tracking-tight leading-none bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-300">
+                        AI 工具百寶箱
+                    </span>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block mt-0.5">
+                        精選實用 AI 導航站
+                    </span>
+                </div>
+            </a>
+
+            <!-- 右側功能按鈕群組 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 我的收藏快捷按鈕 -->
+                <button id="nav-fav-btn" onclick="switchToFavorites()" class="relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                    <i class="fa-solid fa-heart text-rose-500"></i>
+                    <span class="hidden sm:inline">我的收藏</span>
+                    <span id="nav-fav-count" class="ml-0.5 px-1.5 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400">0</span>
+                </button>
+
+                <!-- 推薦新工具按鈕 -->
+                <button onclick="openAddModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 shadow-sm shadow-indigo-500/25 transition-all">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden sm:inline">推薦工具</span>
+                    <span class="sm:hidden">推薦</span>
+                </button>
+
+                <!-- 深淺色切換按鈕 -->
+                <button id="theme-toggle-btn" onclick="toggleTheme()" aria-label="切換深淺色模式" class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-amber-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+                    <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 主要內容區 ==================== -->
+    <main class="flex-grow">
+        <!-- Hero 主視覺與即時搜尋區 -->
+        <section class="relative overflow-hidden pt-12 pb-10 sm:pt-16 sm:pb-12 px-4 sm:px-6 lg:px-8">
+            <!-- 背景裝飾光暈 -->
+            <div class="pointer-events-none absolute inset-0 flex justify-center overflow-hidden">
+                <div class="w-[40rem] h-[20rem] bg-gradient-to-r from-indigo-500/15 via-purple-500/15 to-cyan-500/15 dark:from-indigo-500/20 dark:via-purple-500/15 dark:to-cyan-500/20 blur-3xl rounded-full -translate-y-1/2"></div>
+            </div>
+
+            <div class="relative max-w-4xl mx-auto text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/60 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-semibold mb-5">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                    收錄各領域最受歡迎的 AI 生產力神器
+                </div>
+                
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4 leading-tight">
+                    探索最適合你的 <span class="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-300">實用 AI 工具</span>
+                </h1>
+                
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mb-8">
+                    無論是撰寫文案、設計繪圖、剪輯影音還是開發程式，透過情境推薦與多維度篩選，一秒找到提升十倍效率的 AI 助手。
+                </p>
+
+                <!-- 即時搜尋框 -->
+                <div class="relative max-w-2xl mx-auto mb-6">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="搜尋工具名稱、功能或標籤（例如：簡報、繪圖、ChatGPT、翻譯...）" 
+                        class="w-full pl-11 pr-12 py-3.5 sm:py-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 shadow-lg shadow-slate-200/50 dark:shadow-none focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm sm:text-base"
+                    >
+                    <button 
+                        id="clear-search-btn" 
+                        onclick="clearSearch()" 
+                        class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                        aria-label="清除搜尋"
+                    >
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- 情境快速推薦 -->
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">
+                        <i class="fa-solid fa-bolt text-amber-500 mr-1"></i>情境快選：
+                    </span>
+                    <div id="scenario-buttons" class="flex flex-wrap justify-center gap-2">
+                        <!-- 由 JS 動態渲染 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 多維度篩選器與工具卡片區 -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            <!-- 篩選控制列 -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-200 dark:border-slate-800">
+                <!-- 分類標籤（支援手機橫向滑動） -->
+                <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+
+                <!-- 價格篩選與結果統計 -->
+                <div class="flex items-center justify-between lg:justify-end gap-3 shrink-0">
+                    <span id="result-count" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+                        顯示 18 款工具
+                    </span>
+                    <div class="flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70" id="price-filters">
+                        <!-- 由 JS 動態渲染 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI 工具卡片牆 -->
+            <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                <!-- 由 JS 動態渲染卡片 -->
+            </div>
+
+            <!-- 無符合結果時的空狀態 -->
+            <div id="empty-state" class="hidden text-center py-16 px-4 rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-2xl">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-2">找不到符合條件的 AI 工具</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6">
+                    試著更換搜尋關鍵字、清除情境篩選，或是直接點擊右上角「推薦工具」新增你喜愛的 AI 助手！
+                </p>
+                <button onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors">
+                    重設所有篩選條件
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== 頁尾 ==================== -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 py-8 px-4 text-center">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i>
+                <span class="font-semibold text-slate-700 dark:text-slate-300">AI 工具百寶箱</span>
+                <span>— 讓 AI 成為你的日常超能力</span>
+            </div>
+            <p class="text-xs">收藏紀錄與自訂工具均安全儲存於您的瀏覽器本機空間</p>
+        </div>
+    </footer>
+
+    <!-- ==================== 工具詳情彈窗 (Modal) ==================== -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity">
+        <div class="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
+            <!-- Modal 頂部 -->
+            <div class="p-6 pb-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="modal-icon" class="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-2xl shadow-md shrink-0"></div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <h2 id="modal-title" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white"></h2>
+                            <span id="modal-price" class="px-2.5 py-0.5 text-xs font-semibold rounded-full"></span>
+                        </div>
+                        <span id="modal-category" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" aria-label="關閉視窗" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal 內容區（可捲動） -->
+            <div class="p-6 overflow-y-auto space-y-6">
+                <!-- 完整介紹 -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">工具介紹</h3>
+                    <p id="modal-desc" class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+
+                <!-- 三大適用場景 -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5">三大適用場景</h3>
+                    <ul id="modal-usecases" class="space-y-2">
+                        <!-- 由 JS 動態填入 -->
+                    </ul>
+                </div>
+
+                <!-- 實用小撇步 -->
+                <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/60 dark:border-amber-500/20">
+                    <div class="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-semibold text-sm mb-1.5">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>實用小撇步</span>
+                    </div>
+                    <p id="modal-tips" class="text-sm text-amber-900/80 dark:text-amber-200/80 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Modal 底部按鈕 -->
+            <div class="p-5 pt-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 flex items-center justify-between gap-3">
+                <button id="modal-fav-btn" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors">
+                    <i class="fa-solid fa-heart"></i>
+                    <span>加入收藏</span>
+                </button>
+                <a id="modal-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-500/20 transition-all">
+                    <span>前往官方網站</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 推薦新工具彈窗 (Modal) ==================== -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="p-6 pb-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">推薦實用的 AI 工具</h2>
+                </div>
+                <button onclick="closeAddModal()" aria-label="關閉視窗" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="add-tool-form" class="p-6 overflow-y-auto space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">工具名稱 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="input-name" required placeholder="例如：Luma Dream Machine" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">分類 <span class="text-rose-500">*</span></label>
+                        <select id="input-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="對話與寫作">對話與寫作</option>
+                            <option value="繪圖與設計">繪圖與設計</option>
+                            <option value="影音與語音">影音與語音</option>
+                            <option value="程式開發">程式開發</option>
+                            <option value="效率與辦公">效率與辦公</option>
+                            <option value="搜尋與研究">搜尋與研究</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">價格模式 <span class="text-rose-500">*</span></label>
+                        <select id="input-price" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="免費">免費</option>
+                            <option value="免費方案">免費方案</option>
+                            <option value="付費">付費</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">官方網址 <span class="text-rose-500">*</span></label>
+                    <input type="url" id="input-url" required placeholder="https://example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">簡短亮點介紹 <span class="text-rose-500">*</span></label>
+                    <textarea id="input-desc" required rows="3" placeholder="用一兩句話介紹這款 AI 工具最厲害的地方..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        取消
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-500/20 transition-all">
+                        新增至百寶箱
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== Toast 提示訊息 ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JavaScript 邏輯 ==================== -->
+    <script>
+        // 1. 內建 18 款精選實用 AI 工具資料
+        const DEFAULT_TOOLS = [
+            {
+                id: 'google-gemini',
+                name: 'Google Gemini',
+                category: '對話與寫作',
+                price: '免費方案',
+                url: 'https://gemini.google.com/',
+                icon: 'fa-solid fa-sparkles',
+                color: 'from-blue-500 to-indigo-600',
+                shortDesc: 'Google 打造的多模態 AI 助手，深度整合 Google 生態系，支援長文本、圖片與程式碼分析。',
+                fullDesc: 'Google Gemini 是 Google 最先進的生成式 AI 助手，具備強大的多模態理解能力，能同時處理文字、圖片、音訊與程式碼，並可與 Google Workspace（文件、雲端硬碟、Gmail）無縫協作。',
+                useCases: [
+                    '快速摘要長篇報告、論文或 YouTube 影片重點',
+                    '撰寫與潤飾專業信件、社群貼文與企劃書',
+                    '協助解答複雜的數理邏輯與程式除錯問題'
+                ],
+                tips: '善用「@Google 雲端硬碟」或「@YouTube」擴充功能，可以直接讓 Gemini 幫你檢索雲端檔案或整理影片內容。',
+                tags: ['寫文章', '整理資料', '寫程式', '多模態', 'Google']
+            },
+            {
+                id: 'chatgpt',
+                name: 'ChatGPT',
+                category: '對話與寫作',
+                price: '免費方案',
+                url: 'https://chatgpt.com/',
+                icon: 'fa-solid fa-comments',
+                color: 'from-emerald-500 to-teal-600',
+                shortDesc: 'OpenAI 推出的全能型對話 AI，支援語音互動、數據分析、即時連網與自訂 GPTs。',
+                fullDesc: 'ChatGPT 是全球最具代表性的對話式 AI 工具，具備自然流暢的語意理解與生成能力。除了文字對話外，還支援即時語音對話、圖片生成、檔案分析以及豐富的 GPTs 應用商店。',
+                useCases: [
+                    '日常腦力激盪、文案發想與多國語言翻譯',
+                    '上傳 Excel 或 PDF 檔案進行數據視覺化與分析',
+                    '透過語音模式練習英文口說或模擬面試'
+                ],
+                tips: '在指令中明確指定「角色、目標受眾、輸出格式（如表格或條列式）」，能大幅提升回答的精準度。',
+                tags: ['寫文章', '寫程式', '整理資料', '對話', 'OpenAI']
+            },
+            {
+                id: 'claude',
+                name: 'Claude',
+                category: '對話與寫作',
+                price: '免費方案',
+                url: 'https://claude.ai/',
+                icon: 'fa-solid fa-feather-pointed',
+                color: 'from-amber-600 to-orange-600',
+                shortDesc: '以細膩自然的中文文筆、超高精準度的程式碼撰寫與 Artifacts 即時預覽聞名。',
+                fullDesc: '由 Anthropic 開發的 Claude 以「安全、誠實、文筆自然」著稱。其撰寫的繁體中文流暢且不生硬，在長文本邏輯推理與前端網頁／程式碼開發上表現極為亮眼。',
+                useCases: [
+                    '撰寫高品質部落格文章、故事腳本與深度分析',
+                    '利用 Artifacts 功能即時預覽生成的網頁與圖表',
+                    '重構大型程式碼專案與撰寫技術文件'
+                ],
+                tips: '需要撰寫自然、沒有「AI 翻譯腔」的繁體中文文案時，Claude 往往能給出最貼近人類語氣的結果。',
+                tags: ['寫文章', '寫程式', '文案', '程式碼']
+            },
+            {
+                id: 'perplexity',
+                name: 'Perplexity',
+                category: '搜尋與研究',
+                price: '免費方案',
+                url: 'https://www.perplexity.ai/',
+                icon: 'fa-solid fa-magnifying-glass-chart',
+                color: 'from-cyan-500 to-sky-600',
+                shortDesc: '新一代 AI 搜尋引擎，即時統整網路資訊並附上完整來源引用，告別廣告干擾。',
+                fullDesc: 'Perplexity 結合了搜尋引擎與大型語言模型，當你提出問題時，它會即時瀏覽最新網頁、整合重點並清楚標註每句話的參考來源，非常適合查證資料與深度研究。',
+                useCases: [
+                    '快速蒐集最新科技趨勢、新聞事件與市場數據',
+                    '學術研究時切換至 Academic 模式搜尋論文資料',
+                    '比較多款產品規格並直接查看官方來源連結'
+                ],
+                tips: '開啟「Pro Search」功能時，Perplexity 會先反問釐清你的需求，再進行多步驟深度檢索，準確率更高。',
+                tags: ['整理資料', '搜尋', '研究', '論文']
+            },
+            {
+                id: 'notebooklm',
+                name: 'NotebookLM',
+                category: '搜尋與研究',
+                price: '免費',
+                url: 'https://notebooklm.google.com/',
+                icon: 'fa-solid fa-book-open-reader',
+                color: 'from-indigo-500 to-blue-600',
+                shortDesc: 'Google 推出的 AI 專屬筆記本，上傳 PDF、網頁或錄音檔即可自動整理重點與生成 Podcast。',
+                fullDesc: 'NotebookLM 是一款以「你提供的資料」為核心的 AI 研究助手。你可以一次匯入數十份文件、簡報或 YouTube 連結，它只會根據你的資料回答問題，大幅降低幻覺，還能一鍵生成雙人對談語音摘要。',
+                useCases: [
+                    '期末考或證照考試前，將所有講義匯入並生成模擬測驗',
+                    '快速比對多份合約、會議紀錄或產業研究報告',
+                    '將枯燥的長篇論文轉換成生動的 Audio Overview 語音節目'
+                ],
+                tips: '點擊「筆記本指南」可一鍵產生常見問題 (FAQ)、學習指南、目錄與時間軸，非常適合整理大量資料。',
+                tags: ['整理資料', '做簡報', '筆記', '研究', 'Google']
+            },
+            {
+                id: 'midjourney',
+                name: 'Midjourney',
+                category: '繪圖與設計',
+                price: '付費',
+                url: 'https://www.midjourney.com/',
+                icon: 'fa-solid fa-palette',
+                color: 'from-fuchsia-600 to-purple-700',
+                shortDesc: '業界頂尖的 AI 藝術繪圖工具，生成極具電影感、插畫美感與商業級質感的視覺作品。',
+                fullDesc: 'Midjourney 以無與倫比的審美與光影表現稱霸 AI 繪圖領域。無論是寫實攝影、建築概念圖、電商海報背景還是遊戲角色設計，都能透過簡短的英文提示詞輕鬆生成。',
+                useCases: [
+                    '製作文章封面圖、品牌主視覺與社群行銷素材',
+                    '概念藝術發想、室內設計風格參考與服裝設計',
+                    '使用 --sref 參數保持一系列插畫的統一風格'
+                ],
+                tips: '在提示詞結尾加上 --ar 16:9（寬螢幕）或 --ar 9:16（手機直式），即可精準控制圖片長寬比。',
+                tags: ['畫圖設計', '繪圖', '設計', '插畫']
+            },
+            {
+                id: 'canva-ai',
+                name: 'Canva AI',
+                category: '繪圖與設計',
+                price: '免費方案',
+                url: 'https://www.canva.com/',
+                icon: 'fa-solid fa-shapes',
+                color: 'from-cyan-400 to-blue-500',
+                shortDesc: '內建 Magic Studio 的全民設計平台，支援 AI 去背、魔法修圖、自動排版與簡報生成。',
+                fullDesc: 'Canva 結合強大的 Magic Studio AI 功能，讓完全沒有設計背景的人也能在幾分鐘內完成專業級的社群貼文、簡報、海報與短影音，並提供海量繁體中文字體與範本。',
+                useCases: [
+                    '製作 IG 貼文、YouTube 縮圖、活動海報與履歷表',
+                    '使用「魔法擴展」補足照片邊緣，或「魔法橡皮擦」移除路人',
+                    '輸入大綱讓 AI 自動生成完整配圖的簡報草稿'
+                ],
+                tips: '善用「Magic Switch」功能，可以一鍵把設計好的橫式簡報直接轉換成 IG 限時動態尺寸並自動重排。',
+                tags: ['畫圖設計', '做簡報', '海報', '修圖']
+            },
+            {
+                id: 'runway',
+                name: 'Runway',
+                category: '影音與語音',
+                price: '免費方案',
+                url: 'https://runwayml.com/',
+                icon: 'fa-solid fa-film',
+                color: 'from-slate-700 to-slate-900',
+                shortDesc: '好萊塢級 AI 影片生成與剪輯平台，支援文字生影片、圖片動起來與智慧去背。',
+                fullDesc: 'Runway 是 AI 影像生成的先驅，旗下的 Gen-3 Alpha 模型能生成高畫質、運鏡流暢的逼真影片，同時提供筆刷動態控制 (Motion Brush)、綠幕去背與物件消除等專業後製工具。',
+                useCases: [
+                    '將靜態產品照或概念圖轉換成吸睛的動態短片',
+                    '快速製作廣告分鏡腳本與視覺特效素材',
+                    '免綠幕一鍵去除影片背景或移除畫面中的雜物'
+                ],
+                tips: '使用「圖片轉影片」搭配精準的運鏡描述（如 slow zoom in, drone shot），成片穩定度會比純文字生成高出許多。',
+                tags: ['剪輯影音', '影片生成', '特效', '短影音']
+            },
+            {
+                id: 'suno',
+                name: 'Suno',
+                category: '影音與語音',
+                price: '免費方案',
+                url: 'https://suno.com/',
+                icon: 'fa-solid fa-music',
+                color: 'from-rose-500 to-orange-500',
+                shortDesc: '只需輸入文字或歌詞，30 秒內就能創作出包含人聲演唱與完整編曲的動聽歌曲。',
+                fullDesc: 'Suno 徹底改變了音樂創作的門檻。不論你想做流行樂、Lo-fi 背景音樂、搖滾還是中文抒情歌，只要描述曲風與主題，它就能自動譜曲、編曲並生成極具感染力的 AI 歌聲。',
+                useCases: [
+                    '為 YouTube 影片、Podcast 或遊戲製作無版權背景配樂',
+                    '將自己寫的詩詞或祝福語變成專屬生日歌送給朋友',
+                    '音樂創作者快速測試不同曲風與旋律靈感'
+                ],
+                tips: '開啟「Custom Mode」自訂歌詞時，使用 [Verse]、[Chorus]、[Bridge] 等標籤能讓 AI 更精準掌握歌曲結構。',
+                tags: ['剪輯影音', '音樂', '配樂', '創作']
+            },
+            {
+                id: 'elevenlabs',
+                name: 'ElevenLabs',
+                category: '影音與語音',
+                price: '免費方案',
+                url: 'https://elevenlabs.io/',
+                icon: 'fa-solid fa-microphone-lines',
+                color: 'from-violet-600 to-indigo-700',
+                shortDesc: '最逼真的 AI 語音合成與配音神器，支援多國語言、情感語氣控制與聲音複製。',
+                fullDesc: 'ElevenLabs 提供業界最自然、富含情感起伏的文字轉語音 (TTS) 技術，支援包含中文在內的數十種語言，並提供 AI 音效生成與影片多語系自動配音功能。',
+                useCases: [
+                    '為短影音、教學影片與有聲書製作專業級旁白配音',
+                    '將中文影片自動翻譯並保留原聲線配音成英文或日文',
+                    '輸入文字描述即可生成專屬的環境音效或轉場音效'
+                ],
+                tips: '在講稿中適當加入逗號、破折號或驚嘆號，能讓 ElevenLabs 的語音停頓與情緒轉折更加自然逼真。',
+                tags: ['剪輯影音', '配音', '語音', '音效']
+            },
+            {
+                id: 'heygen',
+                name: 'HeyGen',
+                category: '影音與語音',
+                price: '免費方案',
+                url: 'https://www.heygen.com/',
+                icon: 'fa-solid fa-user-astronaut',
+                color: 'from-purple-500 to-pink-500',
+                shortDesc: '頂尖 AI 虛擬主播與對嘴翻譯平台，輸入講稿就能讓逼真的數位人幫你拍影片。',
+                fullDesc: 'HeyGen 讓企業與創作者無需攝影棚與燈光，只需挑選虛擬人像（或建立自己的數位分身）並輸入腳本，即可快速產出口型精準、手勢自然的專業口播影片。',
+                useCases: [
+                    '製作產品介紹、企業內部培訓與線上課程影片',
+                    '使用 Video Translate 將演講影片翻譯成他國語言並同步修正嘴型',
+                    '打造 24 小時不間斷產出內容的品牌數位代言人'
+                ],
+                tips: '錄製自己的數位分身時，保持光線均勻、語速平穩且背景安靜，生成的分身自然度會大幅提升。',
+                tags: ['剪輯影音', '虛擬人', '翻譯', '口播']
+            },
+            {
+                id: 'cursor',
+                name: 'Cursor',
+                category: '程式開發',
+                price: '免費方案',
+                url: 'https://www.cursor.com/',
+                icon: 'fa-solid fa-terminal',
+                color: 'from-sky-500 to-indigo-600',
+                shortDesc: '專為 AI 時代打造的程式碼編輯器，能理解整個專案脈絡，用自然語言直接寫程式。',
+                fullDesc: 'Cursor 基於 VS Code 架構打造，深度整合頂尖 AI 模型。它不僅能自動補全整段程式碼，還能透過 Composer 功能跨越多個檔案進行架構重構、修復 Bug 與建立全新功能。',
+                useCases: [
+                    '用中文描述需求，讓 AI 自動建立完整網頁或應用程式',
+                    '接手陌生專案時，直接詢問 AI 程式碼的運作邏輯',
+                    '一鍵修復終端機報錯並自動撰寫單元測試'
+                ],
+                tips: '善用「@Codebase」讓 AI 搜尋整個專案上下文，並在專案根目錄建立 .cursorrules 檔案來規範程式碼風格。',
+                tags: ['寫程式', '開發', '編輯器', 'IDE']
+            },
+            {
+                id: 'github-copilot',
+                name: 'GitHub Copilot',
+                category: '程式開發',
+                price: '免費方案',
+                url: 'https://github.com/features/copilot',
+                icon: 'fa-solid fa-code-branch',
+                color: 'from-slate-600 to-slate-800',
+                shortDesc: '全球最多開發者使用的 AI 寫程式副駕駛，無縫整合 VS Code、JetBrains 與 GitHub。',
+                fullDesc: '由 GitHub 與 OpenAI 攜手推出的 AI 開發助手，能在你打字時即時預測並補全程式碼，支援多種主流程式語言，並提供聊天視窗協助解釋程式碼與審查 Pull Request。',
+                useCases: [
+                    '大幅減少撰寫重複性樣板程式碼 (Boilerplate) 的時間',
+                    '快速撰寫正則表達式、SQL 查詢語句與 API 串接邏輯',
+                    '在 IDE 內直接透過 Copilot Chat 進行即時除錯'
+                ],
+                tips: '在寫函式之前先用註解清楚描述「輸入參數、預期行為與回傳值」，Copilot 就能精準補全整個函式。',
+                tags: ['寫程式', 'GitHub', '開發', '自動補全']
+            },
+            {
+                id: 'notion-ai',
+                name: 'Notion AI',
+                category: '效率與辦公',
+                price: '付費',
+                url: 'https://www.notion.so/product/ai',
+                icon: 'fa-solid fa-note-sticky',
+                color: 'from-neutral-700 to-neutral-900',
+                shortDesc: '深度整合於 Notion 工作區的 AI 秘書，自動整理會議紀錄、檢索知識庫與撰寫文件。',
+                fullDesc: 'Notion AI 直接內建在你的筆記與專案管理空間中，不需要切換視窗就能幫你總結長文、提取待辦事項、翻譯多語文件，還能透過 Q&A 功能直接向整個團隊的知識庫提問。',
+                useCases: [
+                    '會議結束後一鍵整理重點摘要與各成員的 Action Items',
+                    '在龐大的公司 Wiki 中快速詢問專案進度或規章制度',
+                    '自動填寫資料庫欄位（例如自動為文章分類與生成摘要）'
+                ],
+                tips: '在 Notion 頁面中按下「空白鍵 (Space)」即可隨時喚醒 Notion AI，快速進行續寫、縮短或改變語氣。',
+                tags: ['整理資料', '寫文章', '筆記', '辦公', '會議']
+            },
+            {
+                id: 'gamma',
+                name: 'Gamma',
+                category: '效率與辦公',
+                price: '免費方案',
+                url: 'https://gamma.app/',
+                icon: 'fa-solid fa-display',
+                color: 'from-purple-600 to-indigo-600',
+                shortDesc: '最強 AI 簡報生成神器！輸入主題或貼上筆記，一分鐘自動完成高質感排版與配圖。',
+                fullDesc: 'Gamma 徹底解決了製作 PPT 最花時間的排版痛點。只要輸入主題大綱或匯入 Word 文件，AI 就會自動規劃投影片結構、套用現代化設計版型與 AI 配圖，並支援匯出為 PowerPoint 或 PDF。',
+                useCases: [
+                    '臨時需要提案或上台報告，快速產出高顏值簡報初稿',
+                    '將長篇企劃書或部落格文章一鍵轉化為視覺化簡報',
+                    '建立可互動的線上產品介紹頁與個人作品集'
+                ],
+                tips: '先請 ChatGPT 或 Gemini 幫你擬定詳細的每頁大綱，再貼到 Gamma 的「貼上文字」模式，成品內容會更紮實。',
+                tags: ['做簡報', 'PPT', '排版', '辦公']
+            },
+            {
+                id: 'deepl',
+                name: 'DeepL',
+                category: '效率與辦公',
+                price: '免費方案',
+                url: 'https://www.deepl.com/',
+                icon: 'fa-solid fa-language',
+                color: 'from-blue-600 to-cyan-700',
+                shortDesc: '公認翻譯最自然精準的 AI 翻譯工具，支援整份文件翻譯與英文寫作潤飾 (DeepL Write)。',
+                fullDesc: 'DeepL 採用先進的神經網路翻譯技術，在語意流暢度與專業術語的掌握上遠勝傳統翻譯工具。支援直接上傳 Word、PowerPoint 與 PDF 檔案進行整份翻譯，並保留原始排版。',
+                useCases: [
+                    '閱讀外文新聞、技術文件與跨國商業書信',
+                    '使用 DeepL Write 優化英文信件的語氣（正式、簡潔或友善）',
+                    '快速翻譯整份外文簡報或 PDF 手冊並維持排版不跑版'
+                ],
+                tips: '點擊翻譯結果中的任何單字，DeepL 會即時提供多種替換詞彙，並自動調整整句話的文法結構。',
+                tags: ['寫文章', '整理資料', '翻譯', '辦公']
+            },
+            {
+                id: 'remove-bg',
+                name: 'Remove.bg',
+                category: '繪圖與設計',
+                price: '免費方案',
+                url: 'https://www.remove.bg/',
+                icon: 'fa-solid fa-scissors',
+                color: 'from-teal-500 to-emerald-600',
+                shortDesc: '5 秒鐘全自動 AI 去背神器，連髮絲與複雜邊緣都能精準處理，電商與簡報必備。',
+                fullDesc: 'Remove.bg 是最經典實用的單一功能 AI 工具。只要將照片拖曳進網頁，無需任何手動圈選，AI 就能瞬間辨識主體並去除背景，還能直接套用純色或場景背景。',
+                useCases: [
+                    '電商賣家快速處理大量商品白底圖',
+                    '製作簡報或 YouTube 縮圖時快速摳出人物主體',
+                    '替換證件照或大頭貼的背景顏色'
+                ],
+                tips: '去背後可點擊「Edit」進入簡易編輯器，直接為人物加上背景模糊景深效果或微調邊緣細節。',
+                tags: ['畫圖設計', '做簡報', '去背', '修圖']
+            },
+            {
+                id: 'figma-ai',
+                name: 'Figma AI',
+                category: '繪圖與設計',
+                price: '免費方案',
+                url: 'https://www.figma.com/',
+                icon: 'fa-solid fa-pen-nib',
+                color: 'from-pink-500 to-rose-600',
+                shortDesc: 'UI/UX 設計霸主內建 AI 功能，支援文字生成介面草圖、自動命名圖層與智慧搜尋。',
+                fullDesc: 'Figma 整合一系列專為設計師與產品經理打造的 AI 工具，從初期的介面原型發想 (First Draft)、自動填入真實假文、圖層一鍵整理到以圖搜圖尋找元件，大幅加速數位產品設計流程。',
+                useCases: [
+                    '產品經理快速用文字生成 App 或網頁的 UI 線框草圖',
+                    '設計師一鍵將雜亂的圖層自動重新命名並整理結構',
+                    '自動將設計稿中的文案翻譯成多國語言測試排版寬度'
+                ],
+                tips: '使用「Rename Layers」功能，只要框選整個畫布按一下，就能瞬間告別滿滿的 Frame 1、Rectangle 23。',
+                tags: ['畫圖設計', 'UI設計', '原型', '網頁設計']
+            }
+        ];
+
+        // 2. 分類、價格與情境設定
+        const CATEGORIES = ['全部', '對話與寫作', '繪圖與設計', '影音與語音', '程式開發', '效率與辦公', '搜尋與研究', '我的收藏'];
+        const PRICE_OPTIONS = [
+            { label: '全部', value: '全部' },
+            { label: '免費/有免費版', value: '免費版' },
+            { label: '付費', value: '付費' }
+        ];
+        const SCENARIOS = [
+            { label: '做簡報', icon: 'fa-solid fa-presentation-screen', fallbackIcon: 'fa-solid fa-display' },
+            { label: '寫文章', icon: 'fa-solid fa-pen-fancy' },
+            { label: '畫圖設計', icon: 'fa-solid fa-palette' },
+            { label: '剪輯影音', icon: 'fa-solid fa-clapperboard' },
+            { label: '寫程式', icon: 'fa-solid fa-code' },
+            { label: '整理資料', icon: 'fa-solid fa-folder-open' }
+        ];
+
+        // 3. 應用程式狀態 (State)
+        let state = {
+            tools: [],
+            favorites: [],
+            activeCategory: '全部',
+            activePrice: '全部',
+            activeScenario: null,
+            searchQuery: '',
+            currentDetailId: null
+        };
+
+        // 4. 初始化資料與介面
+        function initApp() {
+            try {
+                // 載入自訂工具
+                const savedCustomTools = JSON.parse(localStorage.getItem('ai_hub_custom_tools') || '[]');
+                state.tools = [...savedCustomTools, ...DEFAULT_TOOLS];
+
+                // 載入收藏清單
+                state.favorites = JSON.parse(localStorage.getItem('ai_hub_favorites') || '[]');
+            } catch (error) {
+                console.error('讀取本機資料失敗:', error);
+                state.tools = [...DEFAULT_TOOLS];
+                state.favorites = [];
+            }
+
+            updateThemeIcon();
+            updateFavCount();
+            renderScenarios();
+            renderCategories();
+            renderPriceFilters();
+            renderTools();
+            bindEvents();
+        }
+
+        // 5. 綁定事件監聽器
+        function bindEvents() {
+            const searchInput = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+
+            searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim();
+                clearBtn.classList.toggle('hidden', state.searchQuery === '');
+                renderTools();
+            });
+
+            // 表單提交：新增自訂 AI 工具
+            document.getElementById('add-tool-form').addEventListener('submit', handleAddTool);
+
+            // 點擊 Modal 背景關閉
+            document.getElementById('detail-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'detail-modal') closeDetailModal();
+            });
+            document.getElementById('add-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'add-modal') closeAddModal();
+            });
+
+            // ESC 鍵關閉彈窗
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeDetailModal();
+                    closeAddModal();
+                }
+            });
+        }
+
+        // 6. 渲染情境快速推薦按鈕
+        function renderScenarios() {
+            const container = document.getElementById('scenario-buttons');
+            container.innerHTML = SCENARIOS.map(sc => {
+                const isActive = state.activeScenario === sc.label;
+                const activeClasses = isActive
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/25'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400';
+                const iconClass = sc.fallbackIcon || sc.icon;
+                return `
+                    <button onclick="toggleScenario('${sc.label}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all active:scale-95 ${activeClasses}">
+                        <i class="${iconClass}"></i>
+                        <span>${sc.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // 7. 渲染分類標籤
+        function renderCategories() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.activeCategory === cat;
+                const isFav = cat === '我的收藏';
+                const activeClasses = isActive
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
+                
+                return `
+                    <button onclick="selectCategory('${cat}')" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all ${activeClasses}">
+                        ${isFav ? '<i class="fa-solid fa-heart text-rose-500 text-xs"></i>' : ''}
+                        <span>${cat}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // 8. 渲染價格篩選按鈕
+        function renderPriceFilters() {
+            const container = document.getElementById('price-filters');
+            container.innerHTML = PRICE_OPTIONS.map(opt => {
+                const isActive = state.activePrice === opt.value;
+                const activeClasses = isActive
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+                return `
+                    <button onclick="selectPrice('${opt.value}')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${activeClasses}">
+                        ${opt.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // 9. 取得價格標籤樣式
+        function getPriceBadgeClass(price) {
+            if (price === '免費') {
+                return 'bg-emerald-50 text-emerald-700 border border-emerald-200/60 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20';
+            } else if (price === '免費方案') {
+                return 'bg-sky-50 text-sky-700 border border-sky-200/60 dark:bg-sky-500/10 dark:text-sky-400 dark:border-sky-500/20';
+            } else {
+                return 'bg-amber-50 text-amber-700 border border-amber-200/60 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20';
+            }
+        }
+
+        // 10. 篩選並渲染工具卡片牆
+        function renderTools() {
+            const grid = document.getElementById('tools-grid');
+            const emptyState = document.getElementById('empty-state');
+            const resultCount = document.getElementById('result-count');
+
+            const filtered = state.tools.filter(tool => {
+                // 分類篩選
+                if (state.activeCategory === '我的收藏') {
+                    if (!state.favorites.includes(tool.id)) return false;
+                } else if (state.activeCategory !== '全部') {
+                    if (tool.category !== state.activeCategory) return false;
+                }
+
+                // 價格篩選
+                if (state.activePrice === '免費版') {
+                    if (tool.price !== '免費' && tool.price !== '免費方案') return false;
+                } else if (state.activePrice === '付費') {
+                    if (tool.price !== '付費') return false;
+                }
+
+                // 情境篩選
+                if (state.activeScenario) {
+                    const tags = tool.tags || [];
+                    if (!tags.includes(state.activeScenario)) return false;
+                }
+
+                // 關鍵字即時搜尋
+                if (state.searchQuery) {
+                    const q = state.searchQuery.toLowerCase();
+                    const inName = tool.name.toLowerCase().includes(q);
+                    const inDesc = tool.shortDesc.toLowerCase().includes(q);
+                    const inCat = tool.category.toLowerCase().includes(q);
+                    const inTags = (tool.tags || []).some(t => t.toLowerCase().includes(q));
+                    if (!inName && !inDesc && !inCat && !inTags) return false;
+                }
+
+                return true;
+            });
+
+            resultCount.textContent = `顯示 ${filtered.length} 款工具`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(tool => {
+                const isFav = state.favorites.includes(tool.id);
+                const priceClass = getPriceBadgeClass(tool.price);
+
+                return `
+                    <article onclick="openDetailModal('${tool.id}')" class="group relative bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400/60 dark:hover:border-indigo-500/50 shadow-sm hover:shadow-xl hover:shadow-indigo-500/5 hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <!-- 卡片頂部：圖示、名稱、收藏按鈕 -->
+                            <div class="flex items-start justify-between gap-3 mb-3.5">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${tool.color} flex items-center justify-center text-white text-xl shadow-md shrink-0 group-hover:scale-105 transition-transform">
+                                        <i class="${tool.icon}"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-base text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                                            ${escapeHTML(tool.name)}
+                                        </h3>
+                                        <span class="inline-block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                            ${escapeHTML(tool.category)}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <button 
+                                    onclick="toggleFavorite(event, '${tool.id}')" 
+                                    aria-label="${isFav ? '取消收藏' : '加入收藏'}"
+                                    class="w-9 h-9 rounded-xl flex items-center justify-center transition-all active:scale-90 ${isFav ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-500' : 'text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800'}"
+                                >
+                                    <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart text-base"></i>
+                                </button>
+                            </div>
+
+                            <!-- 簡短亮點說明 -->
+                            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2 mb-4">
+                                ${escapeHTML(tool.shortDesc)}
+                            </p>
+                        </div>
+
+                        <!-- 卡片底部：價格標籤與查看詳情提示 -->
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${priceClass}">
+                                ${escapeHTML(tool.price)}
+                            </span>
+                            <span class="text-xs font-medium text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1 opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
+                                查看詳情 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // 11. 互動操作函式
+        function selectCategory(category) {
+            state.activeCategory = category;
+            renderCategories();
+            renderTools();
+        }
+
+        function selectPrice(price) {
+            state.activePrice = price;
+            renderPriceFilters();
+            renderTools();
+        }
+
+        function toggleScenario(scenario) {
+            state.activeScenario = state.activeScenario === scenario ? null : scenario;
+            // 若原本停留在我的收藏，切回全部以便看到該情境所有推薦
+            if (state.activeScenario && state.activeCategory === '我的收藏') {
+                state.activeCategory = '全部';
+                renderCategories();
+            }
+            renderScenarios();
+            renderTools();
+        }
+
+        function switchToFavorites() {
+            state.activeCategory = '我的收藏';
+            state.activeScenario = null;
+            renderScenarios();
+            renderCategories();
+            renderTools();
+            document.getElementById('category-tabs').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            state.searchQuery = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderTools();
+            input.focus();
+        }
+
+        function resetAllFilters() {
+            state.activeCategory = '全部';
+            state.activePrice = '全部';
+            state.activeScenario = null;
+            state.searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderScenarios();
+            renderCategories();
+            renderPriceFilters();
+            renderTools();
+        }
+
+        // 12. 收藏功能 (localStorage)
+        function toggleFavorite(event, id) {
+            if (event) event.stopPropagation();
+            const index = state.favorites.indexOf(id);
+            const tool = state.tools.find(t => t.id === id);
+
+            if (index === -1) {
+                state.favorites.push(id);
+                showToast(`已將「${tool ? tool.name : '工具'}」加入收藏`, 'success');
+            } else {
+                state.favorites.splice(index, 1);
+                showToast(`已取消收藏「${tool ? tool.name : '工具'}」`, 'info');
+            }
+
+            try {
+                localStorage.setItem('ai_hub_favorites', JSON.stringify(state.favorites));
+            } catch (e) {
+                console.error('儲存收藏失敗:', e);
+            }
+
+            updateFavCount();
+            renderTools();
+
+            // 如果詳情彈窗正好開著同一款工具，同步更新按鈕狀態
+            if (state.currentDetailId === id) {
+                updateModalFavButton(id);
+            }
+        }
+
+        function updateFavCount() {
+            document.getElementById('nav-fav-count').textContent = state.favorites.length;
+        }
+
+        // 13. 工具詳情彈窗 (Modal)
+        function openDetailModal(id) {
+            const tool = state.tools.find(t => t.id === id);
+            if (!tool) return;
+
+            state.currentDetailId = id;
+
+            const iconEl = document.getElementById('modal-icon');
+            iconEl.className = `w-14 h-14 rounded-2xl bg-gradient-to-br ${tool.color} flex items-center justify-center text-white text-2xl shadow-md shrink-0`;
+            iconEl.innerHTML = `<i class="${tool.icon}"></i>`;
+
+            document.getElementById('modal-title').textContent = tool.name;
+            document.getElementById('modal-category').textContent = tool.category;
+            
+            const priceEl = document.getElementById('modal-price');
+            priceEl.textContent = tool.price;
+            priceEl.className = `px-2.5 py-0.5 text-xs font-semibold rounded-full ${getPriceBadgeClass(tool.price)}`;
+
+            document.getElementById('modal-desc').textContent = tool.fullDesc || tool.shortDesc;
+
+            const useCasesEl = document.getElementById('modal-usecases');
+            const cases = tool.useCases && tool.useCases.length > 0 
+                ? tool.useCases 
+                : ['提升日常工作效率與內容產出速度', '探索創新靈感與自動化繁瑣流程', '結合其他 AI 工具打造專屬工作流'];
+            
+            useCasesEl.innerHTML = cases.map(c => `
+                <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                    <i class="fa-solid fa-circle-check text-indigo-500 mt-1 shrink-0"></i>
+                    <span>${escapeHTML(c)}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('modal-tips').textContent = tool.tips || '建議先從免費方案開始體驗核心功能，並嘗試用具體、條列式的指令與 AI 互動，效果會更好！';
+            document.getElementById('modal-link').href = tool.url;
+
+            updateModalFavButton(id);
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateModalFavButton(id) {
+            const btn = document.getElementById('modal-fav-btn');
+            const isFav = state.favorites.includes(id);
+            btn.onclick = () => toggleFavorite(null, id);
+
+            if (isFav) {
+                btn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 transition-colors';
+                btn.innerHTML = '<i class="fa-solid fa-heart"></i><span>已收藏</span>';
+            } else {
+                btn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors';
+                btn.innerHTML = '<i class="fa-regular fa-heart"></i><span>加入收藏</span>';
+            }
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            state.currentDetailId = null;
+        }
+
+        // 14. 新增／推薦工具彈窗 (Modal)
+        function openAddModal() {
+            document.getElementById('add-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => document.getElementById('input-name').focus(), 100);
+        }
+
+        function closeAddModal() {
+            document.getElementById('add-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            document.getElementById('add-tool-form').reset();
+        }
+
+        function handleAddTool(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('input-name').value.trim();
+            const category = document.getElementById('input-category').value;
+            const price = document.getElementById('input-price').value;
+            const url = document.getElementById('input-url').value.trim();
+            const shortDesc = document.getElementById('input-desc').value.trim();
+
+            if (!name || !url || !shortDesc) return;
+
+            // 隨機挑選一個質感漸層色
+            const colors = [
+                'from-indigo-500 to-purple-600',
+                'from-emerald-500 to-cyan-600',
+                'from-rose-500 to-pink-600',
+                'from-amber-500 to-orange-600',
+                'from-blue-500 to-sky-600'
+            ];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+            const newTool = {
+                id: 'custom-' + Date.now(),
+                name,
+                category,
+                price,
+                url,
+                icon: 'fa-solid fa-star',
+                color: randomColor,
+                shortDesc,
+                fullDesc: shortDesc,
+                useCases: [
+                    '由使用者推薦的精選 AI 實用工具',
+                    `適用於「${category}」相關的日常任務與創作`,
+                    '點擊下方按鈕即可立即前往官方網站體驗'
+                ],
+                tips: '這是您自訂新增至百寶箱的工具，已自動儲存於本機瀏覽器中。',
+                tags: [category, name]
+            };
+
+            // 更新狀態與 localStorage
+            state.tools.unshift(newTool);
+            try {
+                const existingCustom = JSON.parse(localStorage.getItem('ai_hub_custom_tools') || '[]');
+                existingCustom.unshift(newTool);
+                localStorage.setItem('ai_hub_custom_tools', JSON.stringify(existingCustom));
+            } catch (err) {
+                console.error('儲存自訂工具失敗:', err);
+            }
+
+            closeAddModal();
+            resetAllFilters();
+            showToast(`已成功新增「${name}」至 AI 工具百寶箱！`, 'success');
+        }
+
+        // 15. 深色 / 淺色模式切換
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('ai_hub_theme', isDark ? 'dark' : 'light');
+            updateThemeIcon();
+        }
+
+        function updateThemeIcon() {
+            const icon = document.getElementById('theme-icon');
+            const isDark = document.documentElement.classList.contains('dark');
+            icon.className = isDark ? 'fa-solid fa-sun text-base' : 'fa-solid fa-moon text-base';
+        }
+
+        // 16. Toast 提示訊息元件
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const icon = type === 'success' 
+                ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' 
+                : '<i class="fa-solid fa-circle-info text-sky-400"></i>';
+
+            toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-medium shadow-xl border border-slate-700/80 transform translate-y-2 opacity-0 transition-all duration-300';
+            toast.innerHTML = `${icon}<span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            // 觸發進場動畫
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // 3 秒後自動消失
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // 17. HTML 字元跳脫（防止 XSS）
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // 啟動應用程式
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
